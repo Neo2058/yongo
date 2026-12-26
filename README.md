@@ -1,8 +1,8 @@
-# Yongo — Веб-платформа студии разработки с CMS и CRM
+# Yongo — система удалённой отчётности между разработчиком и руководителями проектов
 
-> **English Summary:** Full-stack business website, CMS, and lightweight CRM built with **Next.js 16 (App Router + Server Actions), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, and SQLite**. Includes public service/portfolio pages, lead & order intake forms, and a protected owner dashboard.
+> **English Summary:** Remote reporting system between the developer and project managers, built with **Next.js 16 (App Router + Server Actions), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, and SQLite**. The owner invites managers with one-time links, publishes a closed work journal (stages, images, video and audio), and receives the tasks managers send from the briefing. The same app includes the public pages, service catalog, and lead and order forms.
 
-Современный сайт-витрина веб-разработчика с собственной встроенной CMS/CRM-панелью управления услугами, заявками, заказами, страницами и доступом.
+Yongo — система удалённой отчётности между мной, разработчиком, и руководителями проектов. Я приглашаю руководителя одноразовой ссылкой, он задаёт пароль и входит в закрытый брифинг: читает рабочий журнал с этапами работ, схемами, видео и аудио и отправляет мне задачу. Задача попадает в todo панели владельца, где я веду её статус и могу начать из неё запись в журнал. Там же я управляю доступом руководителей, заявками и заказами с публичных форм.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
@@ -14,7 +14,7 @@
 
 ![Yongo Demo](docs/screenshots/demo.gif)
 
-| Главная страница | Админ-панель (CMS + CRM) |
+| Главная страница | Панель владельца |
 | :---: | :---: |
 | ![Главная](docs/screenshots/desktop-home.png) | ![Админка](docs/screenshots/desktop-dashboard.png) |
 
@@ -27,19 +27,26 @@
 | ![Мобильная](docs/screenshots/mobile-home.png) |
 
 ## Ключевые возможности
-- Тёмный неоновый интерфейс с адаптивной вёрсткой, кастомными шрифтами (`Unbounded`, `Manrope`) и SEO (`sitemap.ts`, `robots.ts`).
-- Публичные разделы: главная, каталог услуг, кейсы, блог, форма брифа/заказа.
-- Защищённая консоль владельца `/dashboard`: управление услугами, заявками, заказами, страницами, задачами (Todo), блогом и инвайт-ссылками.
-- Хранение данных в SQLite (`better-sqlite3` + `drizzle-orm`), скрипты резервного копирования (`backup-sqlite.mjs`) и SMTP-уведомления (Nodemailer).
+- **Приглашения и доступ.** Владелец создаёт для руководителя одноразовую ссылку, которая действует 7 дней. По ней руководитель задаёт пароль и дальше входит через `/gate`. Доступ действует до отзыва; при отзыве руководитель отключается, а его сессии закрываются. Неверный токен выглядит как 404.
+- **Закрытый журнал.** Владелец публикует записи об этапах работ с изображениями, видео и аудио. Приглашённые руководители читают опубликованные записи в `/briefing`. Запись журнала можно начать из задачи руководителя: заголовок и текст подставляются автоматически.
+- **Задачи от руководителей.** В брифинге руководитель отправляет задачу, и она появляется в todo владельца. Владелец видит автора, открывает задачу целиком, ставит статус «новая», «в работе» или «выполнена», архивирует выполненные и удаляет архивные.
+- **Роли.** Владелец работает в `/dashboard`. Руководитель видит только брифинг: админка для него отвечает 404.
+- **Заявки и заказы.** Формы `/contact` и `/order` сохраняют обращения в базу. Владелец меняет их статусы и архивирует завершённые. Оплаты нет.
+- **Публичные страницы.** Главная, каталог услуг, кейсы и блог. Владелец редактирует блог, страницы `/work` и `/about` и услуги из той же панели.
+- Тёмный адаптивный интерфейс, локальные шрифты (`Unbounded`, `Manrope`) и SEO (`sitemap.ts`, `robots.ts`).
+- Хранение данных в SQLite (`better-sqlite3` + `drizzle-orm`), резервное копирование (`backup-sqlite.mjs`) и необязательные SMTP-уведомления (Nodemailer).
 - Встроенные smoke- и security-тесты.
 
 ## Архитектура
 
 ```mermaid
 flowchart TB
-  Browser[Клиент · Desktop / Mobile] --> Next[Next.js 16 App Router]
+  Visitor[Посетитель · публичные страницы и формы] --> Next[Next.js 16 App Router]
+  Manager[Руководитель проекта · приглашение, /gate, /briefing] --> Next
+  Owner[Разработчик · владелец] --> Next
   Next --> Public[Публичный сайт · /, /services, /work, /order]
-  Next --> Admin[Админка · /dashboard]
+  Next --> Briefing[Брифинг руководителя · журнал и отправка задач]
+  Next --> Admin[Панель владельца · журнал, todo, доступ, заказы]
   Public --> Actions[Server Actions + Zod Validation]
   Admin --> Actions
   Actions --> Drizzle[Drizzle ORM]
@@ -59,7 +66,8 @@ yarn dev
 
 После запуска:
 - Публичный сайт: `http://localhost:3000`
-- Админ-панель: `http://localhost:3000/dashboard/login`
+- Панель владельца: `http://localhost:3000/dashboard/login`
+- Вход руководителя: `http://localhost:3000/gate` (после активации приглашения)
 
 ## Статус
 Готов к продакшн-развёртыванию (Docker / Node.js), проверен локально.
