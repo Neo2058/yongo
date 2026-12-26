@@ -1,4 +1,74 @@
-# Yongo
+# Yongo — Веб-платформа студии разработки с CMS и CRM
+
+> **English Summary:** Full-stack business website, CMS, and lightweight CRM built with **Next.js 16 (App Router + Server Actions), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, and SQLite**. Includes public service/portfolio pages, lead & order intake forms, and a protected owner dashboard.
+
+Современный сайт-витрина веб-разработчика с собственной встроенной CMS/CRM-панелью управления услугами, заявками, заказами, страницами и доступом.
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)
+![Drizzle](https://img.shields.io/badge/Drizzle_ORM-SQLite-C5F74F)
+
+## Демо и скриншоты
+
+![Yongo Demo](docs/screenshots/demo.gif)
+
+| Главная страница | Админ-панель (CMS + CRM) |
+| :---: | :---: |
+| ![Главная](docs/screenshots/desktop-home.png) | ![Админка](docs/screenshots/desktop-dashboard.png) |
+
+| Каталог услуг | Форма обсуждения задачи |
+| :---: | :---: |
+| ![Услуги](docs/screenshots/desktop-services.png) | ![Заказ](docs/screenshots/desktop-order.png) |
+
+| Мобильная версия |
+| :---: |
+| ![Мобильная](docs/screenshots/mobile-home.png) |
+
+## Ключевые возможности
+- Тёмный неоновый интерфейс с адаптивной вёрсткой, кастомными шрифтами (`Unbounded`, `Manrope`) и SEO (`sitemap.ts`, `robots.ts`).
+- Публичные разделы: главная, каталог услуг, кейсы, блог, форма брифа/заказа.
+- Защищённая консоль владельца `/dashboard`: управление услугами, заявками, заказами, страницами, задачами (Todo), блогом и инвайт-ссылками.
+- Хранение данных в SQLite (`better-sqlite3` + `drizzle-orm`), скрипты резервного копирования (`backup-sqlite.mjs`) и SMTP-уведомления (Nodemailer).
+- Встроенные smoke- и security-тесты.
+
+## Архитектура
+
+```mermaid
+flowchart TB
+  Browser[Клиент · Desktop / Mobile] --> Next[Next.js 16 App Router]
+  Next --> Public[Публичный сайт · /, /services, /work, /order]
+  Next --> Admin[Админка · /dashboard]
+  Public --> Actions[Server Actions + Zod Validation]
+  Admin --> Actions
+  Actions --> Drizzle[Drizzle ORM]
+  Drizzle --> DB[(SQLite · better-sqlite3)]
+  Actions -.-> Mail[Nodemailer · опционально]
+```
+
+## Локальный запуск
+
+```bash
+cp .env.example .env.local
+# Укажите OWNER_EMAIL, OWNER_PASSWORD (от 12 символов) и SITE_URL=http://localhost:3000
+
+yarn install
+yarn dev
+```
+
+После запуска:
+- Публичный сайт: `http://localhost:3000`
+- Админ-панель: `http://localhost:3000/dashboard/login`
+
+## Статус
+Готов к продакшн-развёртыванию (Docker / Node.js), проверен локально.
+
+---
+
+## Подробная документация проекта
+
+### Yongo
 
 Публичный сайт разработчика: каталог услуг, заказ без оплаты, блог, CMS/CRM и закрытый брифинг для руководителей. Next.js 16, React 19, SQLite, тёмная glass-витрина.
 
